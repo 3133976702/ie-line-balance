@@ -51,3 +51,12 @@ python3 -m unittest discover -s tests -v
 ## 许可
 
 MIT
+
+## 图表输出
+
+```bash
+python3 cli.py examples/sample.csv --available 28800 --target 800 --chart ascii
+python3 cli.py examples/sample.csv --available 28800 --target 800 --chart svg --svg-out chart.svg
+```
+
+ASCII 图在终端直接看各工序条形、瓶颈标注和需求节拍位置；SVG 是独立文件，浏览器打开即可放进报告。代码里可用 `ascii_chart(stations, takt=36)` / `svg_chart(stations, takt=36)`。
