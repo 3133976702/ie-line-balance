@@ -61,7 +61,6 @@ class TestChart(unittest.TestCase):
         self.assertTrue(svg.startswith("<svg"))
         self.assertTrue(svg.rstrip().endswith("</svg>"))
         self.assertIn("A&amp;B&lt;测试&gt;", svg)
-        self.assertIn('filter="none"', svg) if False else None
         self.assertIn("stroke-dasharray", svg)
         self.assertIn("需求节拍 36.0s", svg)
         self.assertIn("瓶颈", svg)

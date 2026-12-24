@@ -99,8 +99,9 @@ def ascii_chart(stations, takt=None, width=40):
         lines.append(line)
     end_col = min(max(int(round(cycle / denom * width)), 1), width)
     lines.append(f"{' ' * (name_w + 1)} {'-' * width}")
+    where = "最右端" if denom == cycle else f"第 {end_col}/{width} 列"
     lines.append(
-        f"实际节拍线 = 瓶颈 {cycle:.1f}s，落在条形区最右端（第 {end_col}/{width} 列）；"
+        f"实际节拍线 = 瓶颈 {cycle:.1f}s，落在条形区{where}；"
         f"满格条形代表最大时间 {denom:.1f}s。")
     if takt_col is not None:
         note = f"| 为需求节拍 {takt_val:.1f}s 的位置（第 {takt_col + 1}/{width} 列）。"
@@ -120,7 +121,7 @@ def svg_chart(stations, takt=None, width=720):
     cycle = max(s.time for s in stations)
     takt_val = takt if takt and takt > 0 else None
     denom = max(cycle, takt_val) if takt_val is not None else cycle
-    left, right, top, row_h, bar_h = 150, 90, 46, 30, 18
+    left, right, top, row_h, bar_h = 150, 130, 58, 30, 18
     plot_w = width - left - right
     axis_y = top + row_h * len(stations) + 6
     height = axis_y + 30
@@ -133,23 +134,11 @@ def svg_chart(stations, takt=None, width=720):
         f'viewBox="0 0 {width} {height}" font-family="Helvetica, Arial, sans-serif" '
         'font-size="13">',
         f'<rect x="0" y="0" width="{width}" height="{height}" fill="#ffffff"/>',
-        f'<text x="{left}" y="26" font-size="15" fill="#222">'
+        f'<text x="{left}" y="24" font-size="15" fill="#222">'
         '生产线平衡：各工序标准时间</text>',
         f'<line x1="{left}" y1="{top - 6}" x2="{left}" y2="{axis_y}" '
         'stroke="#999" stroke-width="1"/>',
     ]
-    if takt_val is not None:
-        x_takt = x_of(takt_val)
-        parts.append(
-            f'<line x1="{x_takt:.1f}" y1="{top - 12}" x2="{x_takt:.1f}" y2="{axis_y}" '
-            'stroke="#d64545" stroke-width="1.4" stroke-dasharray="6 4"/>')
-        if x_takt < width - 150:
-            anchor, tx = "start", x_takt + 6
-        else:
-            anchor, tx = "end", x_takt - 6
-        parts.append(
-            f'<text x="{tx:.1f}" y="{top - 18}" text-anchor="{anchor}" fill="#d64545" '
-            f'font-size="12">需求节拍 {takt_val:.1f}s</text>')
     for i, s in enumerate(stations):
         cy = top + i * row_h + row_h / 2
         bar_w = s.time / denom * plot_w
@@ -165,6 +154,18 @@ def svg_chart(stations, takt=None, width=720):
         parts.append(
             f'<text x="{left + bar_w + 6:.1f}" y="{cy + 4:.1f}" fill="#333">'
             f'{s.time:.1f}s{mark}</text>')
+    if takt_val is not None:
+        x_takt = x_of(takt_val)
+        parts.append(
+            f'<line x1="{x_takt:.1f}" y1="{top - 12}" x2="{x_takt:.1f}" y2="{axis_y}" '
+            'stroke="#d64545" stroke-width="1.4" stroke-dasharray="6 4"/>')
+        if x_takt < width - 150:
+            anchor, tx = "start", x_takt + 6
+        else:
+            anchor, tx = "end", x_takt - 6
+        parts.append(
+            f'<text x="{tx:.1f}" y="{top - 18}" text-anchor="{anchor}" fill="#d64545" '
+            f'font-size="12">需求节拍 {takt_val:.1f}s</text>')
     parts.append(
         f'<line x1="{left}" y1="{axis_y}" x2="{left + plot_w}" y2="{axis_y}" '
         'stroke="#999" stroke-width="1"/>')
